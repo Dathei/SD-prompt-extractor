@@ -131,15 +131,10 @@ async function applyExtraction(plans, overwrite, addLoraTags, onProgress) {
 
 			if (plan.tags.length > 0 && addLoraTags) {
 				const currentTags = item.tags || [];
-				const ownedTags = new Set(plan.pluginTags.map(tag => tag.toLowerCase()));
-				const baseTags = overwrite
-					? currentTags.filter(tag => !ownedTags.has(tag.toLowerCase()))
-					: currentTags;
-				const newTags = [...new Set([...baseTags, ...plan.tags])];
-
-				if (currentTags.length !== newTags.length ||
-					!currentTags.every((tag, j) => tag === newTags[j])) {
-					item.tags = newTags;
+				const existing = new Set(currentTags.map(tag => tag.toLowerCase()));
+				const toAdd = [...new Set(plan.tags)].filter(tag => !existing.has(tag.toLowerCase()));
+				if (toAdd.length > 0) {
+					item.tags = [...currentTags, ...toAdd];
 					modified = true;
 				}
 			}

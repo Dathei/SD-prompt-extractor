@@ -1,6 +1,8 @@
 
 
 function resolveLinkedNode(link, nodes, targetParam = null, visited = new Set()) {
+    const MAX_LORA_SLOTS = 100;
+
     if (!Array.isArray(link) || link.length < 1) {
         return link;
     }
@@ -299,10 +301,18 @@ function extractLoras(inputs) {
 
     // Lora Stacker
     if ('lora_name_1' in inputs) {
-        const loraCount = inputs.lora_count || 0;
-        const weightKey = inputs.input_mode === 'advanced' ? 'model_str_' : 'lora_wt_';
-        for (let i = 0; i <= loraCount; i++) {
-            add(inputs[`lora_name_${i}`], inputs[weightKey + i]);
+        const raw = inputs.lora_count;
+        const n = typeof raw === 'number' ? raw
+            : (typeof raw === 'string' && raw.trim() !== '' ? Number(raw) : NaN);
+
+        if (Number.isInteger(n) && n >= 0) {
+            const count = Math.min(n, MAX_LORA_SLOTS);
+            const weightKey = inputs.input_mode === 'advanced' ? 'model_str_' : 'lora_wt_';
+            for (let i = 1; i <= count; i++) {
+                const nameKey = `lora_name_${i}`;
+                if (!(nameKey in inputs)) break;
+                add(inputs[nameKey], inputs[weightKey + i]);
+            }
         }
     }
 

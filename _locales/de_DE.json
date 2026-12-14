@@ -34,7 +34,7 @@
   "confirmOverwrite": {
     "title": "Notizen überschreiben?",
     "message": "Notizen, die ersetzt werden: {{count}}",
-    "detail": "Die vorhandenen Notizen werden durch die extrahierten Metadaten ersetzt. Der vorherige Text kann nicht wiederhergestellt werden. Tags, die du selbst hinzugefügt hast, bleiben erhalten.",
+    "detail": "Die vorhandenen Notizen werden durch die extrahierten Metadaten ersetzt. Der vorherige Text kann nicht wiederhergestellt werden. Tags werden nie entfernt.",
     "confirm": "Überschreiben",
     "cancel": "Bestehende Notizen behalten"
   }

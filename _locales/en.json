@@ -34,7 +34,7 @@
   "confirmOverwrite": {
     "title": "Overwrite annotations?",
     "message": "Annotations that will be replaced: {{count}}",
-    "detail": "These annotations will be replaced with the extracted metadata. The previous text cannot be restored. Tags you added yourself are kept.",
+    "detail": "These annotations will be replaced with the extracted metadata. The previous text cannot be restored. Tags are never removed.",
     "confirm": "Overwrite",
     "cancel": "Keep existing annotations"
   }
