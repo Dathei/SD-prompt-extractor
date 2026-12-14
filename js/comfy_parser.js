@@ -40,12 +40,12 @@ function resolveLinkedNode(link, nodes, targetParam = null, visited = new Set())
         }
 
         // Handle reroutes
-        if (classType.includes('reroute') || classType.includes('showanything')) {
+        if (classType.includes('reroute') || classType.includes('showanything') || classType.includes('previewany'))  {
             // console.log(inputs);
             if ('text' in inputs && typeof inputs.text === 'string' && inputs.text.trim() !== '') {
                 return inputs.text;
             }
-            const passThroughKeys = ['anything', 'value'];
+            const passThroughKeys = ['anything', 'value', 'source'];
             for (let key of passThroughKeys) {
                 if (key in inputs) {
                     let passValue = inputs[key];
@@ -712,8 +712,9 @@ function extractComfyMetadata(nodes) {
 
         // Look for EmptyLatent/Resizer to get the resolution
         const isEmptyLatent = nodeType.includes('latent') && nodeType.includes('empty');
+        const hasLinkedSize = Array.isArray(inputs.width) && Array.isArray(inputs.height);
         const isResizer = ['imagetovideolatent', 'imageresize'].some(kw => nodeType.includes(kw));
-        if ((isEmptyLatent || isResizer) && !result.size) {
+        if ((isEmptyLatent || isResizer || hasLinkedSize) && !result.size) {
             let width = inputs.width;
             if (Array.isArray(width)) width = resolveLinkedNode(width, nodes, 'width');
             let height = inputs.height;
@@ -728,15 +729,13 @@ function extractComfyMetadata(nodes) {
     }
 
     // Prompts: only fill what the trace left open
-    if (!result.positive) result.positive = scan.positive || '';
+    const untitled = scan.untitled.sort((a, b) => b.length - a.length);
 
-    const untitled = scan.untitled
-        .filter(t => t !== result.positive)
-        .sort((a, b) => b.length - a.length);
-
-    if (!result.positive) result.positive = untitled.shift() || '';
+    if (!result.positive) {
+        result.positive = scan.positive || (!mainSampler ? untitled[0] : '') || '';
+    }
     if (!result.negative && !emptyNegative) {
-        result.negative = scan.negative || untitled.shift() || '';
+        result.negative = scan.negative || '';
     }
 
     // Sampler settings: only without a traced main pass
